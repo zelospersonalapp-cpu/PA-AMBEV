@@ -86,10 +86,10 @@ export const VerAgendamento: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white text-[#1A1A1A] font-sans antialiased">
-      <main className="max-w-md mx-auto px-5 py-6">
+      <main className="max-w-md mx-auto px-5 py-4">
         <div className="flex items-center gap-3">
           {/* A logo é branca; brightness-0 a deixa preta sobre o fundo branco */}
-          <img src="/logo-facilities-crj.png" alt="Facilities CRJ" className="w-20 h-20 shrink-0 brightness-0" />
+          <img src="/logo-facilities-crj.png" alt="Facilities CRJ" className="w-[68px] h-[68px] shrink-0 brightness-0" />
           <div>
             <p className="text-base font-bold leading-snug text-balance text-[#1B2A4A]">Sistema de Agendamento de PTA</p>
             <p className="text-xs text-gray-600 mt-0.5">Central de Inteligência Facilities</p>
@@ -120,61 +120,60 @@ export const VerAgendamento: React.FC = () => {
 
         {dados?.situacao === 'ok' && status && (
           <>
-            <div className="mt-6 flex items-center justify-between gap-3">
+            <div className="mt-4 flex items-center justify-between gap-3">
               <h1 className="min-w-0 text-lg font-bold leading-tight text-[#1B2A4A] break-words">{nomePta(dados.patrimonio)}</h1>
               <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${status.bg}`}>{status.label}</span>
             </div>
 
-            <p className={`mt-3 text-sm font-semibold ${cancelado ? 'text-rose-700' : 'text-emerald-700'}`}>
+            <p className={`mt-1.5 text-sm font-semibold ${cancelado ? 'text-rose-700' : 'text-emerald-700'}`}>
               {MENSAGEM_STATUS[dados.status] || MENSAGEM_STATUS.agendado}
             </p>
 
-            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 text-sm">
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] leading-snug">
               <div>
-                <dt className="text-xs text-gray-500">Data da retirada</dt>
+                <dt className="text-[11px] text-gray-500">Data da retirada</dt>
                 <dd className={`font-semibold tabular-nums ${cancelado ? 'line-through text-gray-400' : ''}`}>{formatDateBR(dados.data_inicio)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500">Data da devolução</dt>
+                <dt className="text-[11px] text-gray-500">Data da devolução</dt>
                 <dd className={`font-semibold tabular-nums ${cancelado ? 'line-through text-gray-400' : ''}`}>{formatDateBR(dados.data_fim)}</dd>
               </div>
-              {local && (
-                <div className="col-span-2">
-                  <dt className="text-xs text-gray-500">Local</dt>
-                  <dd className="font-medium break-words">{local}</dd>
-                </div>
-              )}
               {dados.solicitante && (
                 <div>
-                  <dt className="text-xs text-gray-500">Solicitante</dt>
+                  <dt className="text-[11px] text-gray-500">Solicitante</dt>
                   <dd className="font-medium break-words">{dados.solicitante}</dd>
                 </div>
               )}
               {dados.agendado_por && (
                 <div>
-                  <dt className="text-xs text-gray-500">Agendado por</dt>
+                  <dt className="text-[11px] text-gray-500">Agendado por</dt>
                   <dd className="font-medium break-words">{dados.agendado_por}</dd>
+                </div>
+              )}
+              {local && (
+                <div className="col-span-2">
+                  <dt className="text-[11px] text-gray-500">Local</dt>
+                  <dd className="font-medium break-words">{local}</dd>
                 </div>
               )}
             </dl>
 
             {!cancelado && (
-              <section className="mt-6 pt-5 border-t border-gray-200">
+              <section className="mt-3 pt-3 border-t border-gray-200 text-xs leading-snug">
                 <h2 className="text-sm font-bold text-[#1B2A4A]">Seus deveres</h2>
-                <p className="mt-1 text-xs font-medium text-orange-700">{AVISO_DEVOLUCAO}</p>
-                <ul className="mt-4 space-y-3 text-xs leading-relaxed">
+                <p className="mt-0.5 font-medium text-orange-700">{AVISO_DEVOLUCAO}</p>
+                <ul className="mt-2 space-y-1.5 text-gray-600">
                   {DEVERES_PTA.map((d) => (
                     <li key={d.titulo}>
-                      <h3 className="font-semibold">{d.titulo}</h3>
-                      <p className="text-gray-600">{d.texto}</p>
+                      <strong className="font-semibold text-gray-900">{d.titulo}:</strong> {d.texto}
                     </li>
                   ))}
                 </ul>
-                <p className="mt-4 text-xs leading-relaxed text-gray-600">{AVISO_PRAZO}</p>
+                <p className="mt-2 text-gray-600">{AVISO_PRAZO}</p>
               </section>
             )}
 
-            <p className="mt-6 text-xs text-gray-500">Dúvidas ou alterações, fale com o Facilities.</p>
+            <p className="mt-3 text-[11px] text-gray-500">Dúvidas ou alterações, fale com o Facilities.</p>
           </>
         )}
       </main>
