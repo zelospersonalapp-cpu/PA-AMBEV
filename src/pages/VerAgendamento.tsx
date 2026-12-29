@@ -1,0 +1,147 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { formatDateBR, getAgendamentoStatusConfig } from '../lib/formatters';
+import { AVISO_DEVOLUCAO, AVISO_PRAZO, DEVERES_PTA } from '../data/deveresPta';
+import type { StatusAgendamento } from '../types';
+
+interface AgendamentoPublico {
+  situacao: 'ok' | 'expirado' | 'invalido';
+  data_inicio: string;
+  data_fim: string;
+  status: StatusAgendamento;
+  patrimonio: string | null;
+  modelo: string | null;
+  tipo: string | null;
+  ug: string | null;
+  setor_linha: string | null;
+  ponto_ref: string | null;
+}
+
+const Aviso: React.FC<{ titulo: string; texto: string; children?: React.ReactNode }> = ({ titulo, texto, children }) => (
+  <div className="py-16 text-center">
+    <h1 className="text-base font-bold text-[#1B2A4A]">{titulo}</h1>
+    <p className="text-xs text-gray-600 mt-1">{texto}</p>
+    {children}
+  </div>
+);
+
+/** Página pública, somente leitura. Fica fora do Layout: sem menu e sem ações. */
+export const VerAgendamento: React.FC = () => {
+  const { codigo } = useParams();
+  const [dados, setDados] = useState<AgendamentoPublico | null>(null);
+  const [falhou, setFalhou] = useState(false);
+
+  const carregar = useCallback(async () => {
+    const { data, error } = await supabase.rpc('ver_agendamento', { p_codigo: codigo || '' });
+    if (error || !data) {
+      setFalhou(true);
+      return;
+    }
+    setFalhou(false);
+    setDados(data as AgendamentoPublico);
+  }, [codigo]);
+
+  useEffect(() => {
+    document.title = 'Agendamento de PTA | AmBev Facilities';
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
+    carregar();
+    // Ao voltar para a aba, busca o status mais recente
+    const aoVoltar = () => { if (document.visibilityState === 'visible') carregar(); };
+    document.addEventListener('visibilitychange', aoVoltar);
+    return () => {
+      document.removeEventListener('visibilitychange', aoVoltar);
+      meta.remove();
+    };
+  }, [carregar]);
+
+  const status = dados?.situacao === 'ok' ? getAgendamentoStatusConfig(dados.status) : null;
+  const cancelado = dados?.status === 'cancelado';
+  const local = [dados?.ug, dados?.setor_linha, dados?.ponto_ref].filter(Boolean).join(' · ');
+  const tipo = dados?.tipo === 'articulada' ? 'Articulada' : dados?.tipo === 'tesourinha' ? 'Tesourinha' : null;
+
+  return (
+    <div className="min-h-screen bg-white text-[#1A1A1A] font-sans antialiased">
+      <main className="max-w-md mx-auto px-5 py-6">
+        <p className="text-xs text-gray-500">AmBev Facilities · Agendamento de PTA</p>
+
+        {!dados && !falhou && (
+          <div className="py-20 flex justify-center text-gray-400" role="status" aria-label="Carregando">
+            <Loader2 className="w-5 h-5 animate-spin" />
+          </div>
+        )}
+
+        {!dados && falhou && (
+          <Aviso titulo="Não foi possível carregar" texto="Verifique sua conexão e tente de novo.">
+            <button type="button" onClick={carregar} className="mt-4 px-4 py-2.5 rounded-lg bg-[#1B2A4A] text-white text-xs font-semibold">
+              Tentar de novo
+            </button>
+          </Aviso>
+        )}
+
+        {dados?.situacao === 'invalido' && (
+          <Aviso titulo="Link indisponível" texto="Este link não existe ou foi desativado. Peça um novo ao Facilities." />
+        )}
+
+        {dados?.situacao === 'expirado' && (
+          <Aviso titulo="Link expirado" texto="A data de devolução deste agendamento já passou." />
+        )}
+
+        {dados?.situacao === 'ok' && status && (
+          <>
+            <div className="mt-6 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h1 className="text-lg font-bold leading-tight text-[#1B2A4A] break-words">{dados.patrimonio || 'PTA'}</h1>
+                <p className="text-xs text-gray-500 mt-0.5">{[tipo, dados.modelo].filter(Boolean).join(' · ')}</p>
+              </div>
+              <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${status.bg}`}>{status.label}</span>
+            </div>
+
+            {cancelado && (
+              <p className="mt-3 text-xs font-medium text-rose-700">Agendamento cancelado. Não retire a PTA sem falar com o Facilities.</p>
+            )}
+
+            <dl className="mt-5 grid grid-cols-2 gap-y-4 text-sm">
+              <div>
+                <dt className="text-xs text-gray-500">Retirada</dt>
+                <dd className={`font-semibold tabular-nums ${cancelado ? 'line-through text-gray-400' : ''}`}>{formatDateBR(dados.data_inicio)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-gray-500">Devolução</dt>
+                <dd className={`font-semibold tabular-nums ${cancelado ? 'line-through text-gray-400' : ''}`}>{formatDateBR(dados.data_fim)}</dd>
+              </div>
+              {local && (
+                <div className="col-span-2">
+                  <dt className="text-xs text-gray-500">Local</dt>
+                  <dd className="font-medium break-words">{local}</dd>
+                </div>
+              )}
+            </dl>
+
+            {!cancelado && (
+              <section className="mt-6 pt-5 border-t border-gray-200">
+                <h2 className="text-sm font-bold text-[#1B2A4A]">Seus deveres</h2>
+                <p className="mt-1 text-xs font-medium text-orange-700">{AVISO_DEVOLUCAO}</p>
+                <ul className="mt-4 space-y-3 text-xs leading-relaxed">
+                  {DEVERES_PTA.map((d) => (
+                    <li key={d.titulo}>
+                      <h3 className="font-semibold">{d.titulo}</h3>
+                      <p className="text-gray-600">{d.texto}</p>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-xs leading-relaxed text-gray-600">{AVISO_PRAZO}</p>
+              </section>
+            )}
+
+            <p className="mt-6 text-xs text-gray-500">Dúvidas ou alterações, fale com o Facilities.</p>
+          </>
+        )}
+      </main>
+    </div>
+  );
+};

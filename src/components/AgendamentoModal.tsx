@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { supabase, checkPtaConflict, formatSupabaseError } from '../lib/supabase';
 import { useToast } from './Toast';
+import { useLinkVisualizacao, PainelLinkVisualizacao, textoLink } from './LinkVisualizacao';
 import type { PTA, AreaEmpresa, Colaborador, Local, Agendamento } from '../types';
 import { formatDateBR } from '../lib/formatters';
 
@@ -137,7 +138,12 @@ export const AgendamentoModal: React.FC<AgendamentoModalProps> = ({
   const [ptaBloqueadaPopup, setPtaBloqueadaPopup] = useState(false);
   const [ptaBloqueadaNome, setPtaBloqueadaNome] = useState('');
   const [notifPopupOpen, setNotifPopupOpen] = useState(false);
-  const [notifData, setNotifData] = useState<{ptaPatrimonio: string; ptaTipo: string; dataRetirada: string; dataEntrega: string; solicitanteNome: string; solicitanteContato: string} | null>(null);
+  const [notifData, setNotifData] = useState<{agendamentoId: string; ptaPatrimonio: string; ptaTipo: string; dataRetirada: string; dataEntrega: string; solicitanteNome: string; solicitanteContato: string} | null>(null);
+  const linkVisualizacao = useLinkVisualizacao(
+    notifData?.agendamentoId ?? null,
+    notifData?.dataEntrega ?? null,
+    notifPopupOpen
+  );
   const [novoSolNome, setNovoSolNome] = useState('');
   const [novoSolContato, setNovoSolContato] = useState('');
   const [novoSolAreaId, setNovoSolAreaId] = useState('');
@@ -345,13 +351,13 @@ export const AgendamentoModal: React.FC<AgendamentoModalProps> = ({
         if (error) throw error;
         toast.success('Agendamento Atualizado', 'As alterações foram salvas com sucesso.');
       } else {
-        const { error } = await supabase.from('agendamentos').insert([
+        const { data: criado, error } = await supabase.from('agendamentos').insert([
           {
             ...payload,
             status: 'agendado',
             origem: 'avulso',
           },
-        ]);
+        ]).select('id').single();
 
         if (error) throw error;
         toast.success('Agendamento Criado', 'Plataforma reservada com sucesso.');
@@ -360,6 +366,7 @@ export const AgendamentoModal: React.FC<AgendamentoModalProps> = ({
         const ptaSel = ptas.find((p) => p.id === ptaId);
         const solSel = colaboradores.find((c) => c.id === solicitanteId) || filteredColaboradores.find((c) => c.id === solicitanteId);
         setNotifData({
+          agendamentoId: criado.id,
           ptaPatrimonio: ptaSel?.patrimonio || ptaId,
           ptaTipo: ptaSel?.tipo === 'articulada' ? 'Articulada' : 'Tesourinha',
           dataRetirada: dataInicio,
@@ -870,7 +877,7 @@ Para que tudo corra bem, siga as instruções abaixo:
 
 🚫 IMPORTANTE: em hipótese alguma a PTA pode deixar de ser devolvida no mesmo dia, salvo quando previamente alinhado com o Facilities.
 
-Qualquer dúvida, é só chamar o Facilities. Bom trabalho! 👷`;
+Qualquer dúvida, é só chamar o Facilities. Bom trabalho! 👷` + textoLink(linkVisualizacao.url);
 
             const msgWpp = encodeURIComponent(msgTexto);
             const telContato = notifData.solicitanteContato.replace(/\D/g, '');
@@ -913,6 +920,8 @@ Qualquer dúvida, é só chamar o Facilities. Bom trabalho! 👷`;
                       <p>⚠️ Não devolver no prazo ou deixar sem carga impacta outras equipes e pode restringir futuros agendamentos</p>
                       <p>🚫 Em hipótese alguma deixar de devolver a PTA no <strong>mesmo dia</strong>, salvo alinhamento prévio com o Facilities</p>
                     </div>
+
+                    <PainelLinkVisualizacao link={linkVisualizacao} />
 
                     <div className="grid grid-cols-2 gap-3">
                       <a

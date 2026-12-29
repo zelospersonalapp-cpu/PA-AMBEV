@@ -9,12 +9,14 @@ import { Cadastros } from './pages/Cadastros';
 import { Desconformidades } from './pages/Desconformidades';
 import { RelatorioUso } from './pages/RelatorioUso';
 import { Configuracoes } from './pages/Configuracoes';
+import { VerAgendamento } from './pages/VerAgendamento';
 
 export default function App() {
   return (
     <ToastProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/ver/:codigo" element={<VerAgendamento />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/agenda" element={<Agenda />} />

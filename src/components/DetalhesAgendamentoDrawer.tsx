@@ -23,6 +23,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { useConfirmDialog } from './ConfirmDialog';
 import { useToast } from './Toast';
+import { useLinkVisualizacao, PainelLinkVisualizacao, textoLink } from './LinkVisualizacao';
 import { formatDateBR, formatDateTimeBR, getAgendamentoStatusConfig } from '../lib/formatters';
 import type { Agendamento, VAgenda, PTA, Checklist, Colaborador } from '../types';
 import { ChecklistRetiradaModal } from './ChecklistRetiradaModal';
@@ -60,6 +61,11 @@ export const DetalhesAgendamentoDrawer: React.FC<DetalhesAgendamentoDrawerProps>
   const [sharePopupOpen, setSharePopupOpen] = useState(false);
   const [lembretePopupOpen, setLembretePopupOpen] = useState(false);
   const [deleteRecorrenteOpen, setDeleteRecorrenteOpen] = useState(false);
+  const linkVisualizacao = useLinkVisualizacao(
+    agendamento?.id ?? null,
+    agendamento?.data_fim ?? null,
+    sharePopupOpen
+  );
 
   useEffect(() => {
     if (!isOpen || !agendamentoId) return;
@@ -845,7 +851,7 @@ Aguardamos sua confirmação. Bom trabalho! 💪`;
         const solContato = solObj?.contato || '';
         const dtRet = formatDateBR(agendamento.data_inicio);
         const dtEnt = formatDateBR(agendamento.data_fim);
-        const msgTexto = `Olá, ${solNome}! Seu agendamento da PTA ${patr} (${tipoPta}) foi confirmado pelo Facilities. ✅\n\n📅 Retirada: ${dtRet}\n📅 Devolução: ${dtEnt}\n\nPara que tudo corra bem, siga as instruções abaixo:\n\n1️⃣ ANTES DE RETIRAR: faça o Check da PTA — confira nível de bateria, avarias visíveis e o funcionamento dos controles.\n\n2️⃣ DURANTE O USO: utilize apenas no local combinado. Qualquer avaria ou problema técnico, avise o Facilities IMEDIATAMENTE.\n\n3️⃣ NA DEVOLUÇÃO: faça um novo Check e entregue a PTA limpa e sem danos no local de origem.\n\n4️⃣ CARREGAMENTO: logo após devolver, conecte a PTA no carregador de onde a retirou.\n\n5️⃣ SE FICAR PARA O DIA SEGUINTE: deixe a plataforma carregando no local onde ela ficará, antes de encerrar a atividade.\n\n⚠️ ATENÇÃO: não devolver a PTA no prazo ou deixá-la sem carga após o uso impacta equipes agendadas para o dia seguinte e pode acarretar restrições nos seus futuros agendamentos.\n\n🚫 IMPORTANTE: em hipótese alguma a PTA pode deixar de ser devolvida no mesmo dia, salvo quando previamente alinhado com o Facilities.\n\nQualquer dúvida, é só chamar o Facilities. Bom trabalho! 👷`;
+        const msgTexto = `Olá, ${solNome}! Seu agendamento da PTA ${patr} (${tipoPta}) foi confirmado pelo Facilities. ✅\n\n📅 Retirada: ${dtRet}\n📅 Devolução: ${dtEnt}\n\nPara que tudo corra bem, siga as instruções abaixo:\n\n1️⃣ ANTES DE RETIRAR: faça o Check da PTA — confira nível de bateria, avarias visíveis e o funcionamento dos controles.\n\n2️⃣ DURANTE O USO: utilize apenas no local combinado. Qualquer avaria ou problema técnico, avise o Facilities IMEDIATAMENTE.\n\n3️⃣ NA DEVOLUÇÃO: faça um novo Check e entregue a PTA limpa e sem danos no local de origem.\n\n4️⃣ CARREGAMENTO: logo após devolver, conecte a PTA no carregador de onde a retirou.\n\n5️⃣ SE FICAR PARA O DIA SEGUINTE: deixe a plataforma carregando no local onde ela ficará, antes de encerrar a atividade.\n\n⚠️ ATENÇÃO: não devolver a PTA no prazo ou deixá-la sem carga após o uso impacta equipes agendadas para o dia seguinte e pode acarretar restrições nos seus futuros agendamentos.\n\n🚫 IMPORTANTE: em hipótese alguma a PTA pode deixar de ser devolvida no mesmo dia, salvo quando previamente alinhado com o Facilities.\n\nQualquer dúvida, é só chamar o Facilities. Bom trabalho! 👷` + textoLink(linkVisualizacao.url);
         const msgWpp = encodeURIComponent(msgTexto);
         const tel = solContato.replace(/\D/g, '');
         const wppUrl = tel ? `https://wa.me/55${tel}?text=${msgWpp}` : `https://wa.me/?text=${msgWpp}`;
@@ -863,10 +869,10 @@ Aguardamos sua confirmação. Bom trabalho! 💪`;
                 </button>
               </div>
               <div className="p-5 space-y-4">
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
-                  <p>Retirada: <strong>{dtRet}</strong> | Devolução: <strong>{dtEnt}</strong></p>
-                  <p className="mt-1">Envie as instruções de uso, carregamento e devolução para o solicitante.</p>
-                </div>
+                <p className="text-sm text-gray-800">
+                  {patr} · Retirada <strong>{dtRet}</strong> · Devolução <strong>{dtEnt}</strong>
+                </p>
+                <PainelLinkVisualizacao link={linkVisualizacao} />
                 <div className="grid grid-cols-2 gap-3">
                   <a href={wppUrl} target="_blank" rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 px-4 py-3 bg-green-500 hover:bg-green-600 text-white font-bold text-sm rounded-lg transition-colors">
