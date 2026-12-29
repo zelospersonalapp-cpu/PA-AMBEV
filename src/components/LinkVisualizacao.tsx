@@ -60,7 +60,7 @@ export function useLinkVisualizacao(agendamentoId: string | null, dataFim: strin
 
 /** Mensagem curta: os detalhes e deveres ficam na página do link. */
 export function mensagemComLink(nome: string, url: string): string {
-  return `Olá, ${nome}! Seu agendamento de PTA foi efetuado com sucesso. ✅\n\nVeja a data, o local e as orientações de uso:\n${url}`;
+  return `Olá, ${nome}! Seu agendamento de PTA foi efetuado com sucesso.\n\nVeja a data, o local e as orientações de uso:\n${url}`;
 }
 
 /** Botões de envio do link. Ficam desativados enquanto não há link ativo. */
