@@ -70,8 +70,7 @@ export const VerAgendamento: React.FC = () => {
     <div className="min-h-screen bg-white text-[#1A1A1A] font-sans antialiased">
       <main className="max-w-md mx-auto px-5 py-6">
         <div className="flex items-center gap-2.5">
-          {/* A logo é branca; brightness-0 a deixa preta sobre o fundo branco */}
-          <img src="/logo-facilities-crj.png" alt="Facilities CRJ" width={44} height={44} className="brightness-0" />
+          <img src="/logo-facilities-crj.png" alt="Facilities CRJ" className="w-12 h-12 p-1 rounded-lg bg-black" />
           <p className="text-xs text-gray-500">Agendamento de PTA</p>
         </div>
 
