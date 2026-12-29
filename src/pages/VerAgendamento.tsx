@@ -29,6 +29,25 @@ const Aviso: React.FC<{ titulo: string; texto: string; children?: React.ReactNod
   </div>
 );
 
+const MENSAGEM_STATUS: Record<StatusAgendamento, string> = {
+  agendado: 'Seu agendamento foi efetuado com sucesso!',
+  liberado: 'Sua PTA foi liberada para retirada.',
+  retirado: 'PTA retirada. Fique atento à data da devolução.',
+  em_uso: 'PTA em uso. Fique atento à data da devolução.',
+  concluido: 'PTA devolvida. Agendamento concluído.',
+  cancelado: 'Agendamento cancelado. Não retire a PTA sem falar com o Facilities.',
+};
+
+/** "ARTICULADA 02" -> "PTA Articulada 02" */
+function nomePta(patrimonio: string | null): string {
+  const nome = (patrimonio || '')
+    .trim()
+    .replace(/^PTA\b[\s-]*/i, '')
+    .toLowerCase()
+    .replace(/(^|\s)(?!d[aeo]s?\s)(\p{L})/gu, (_, espaco, letra) => espaco + letra.toUpperCase());
+  return nome ? `PTA ${nome}` : 'PTA';
+}
+
 /** Página pública, somente leitura. Fica fora do Layout: sem menu e sem ações. */
 export const VerAgendamento: React.FC = () => {
   const { codigo } = useParams();
@@ -64,15 +83,17 @@ export const VerAgendamento: React.FC = () => {
   const status = dados?.situacao === 'ok' ? getAgendamentoStatusConfig(dados.status) : null;
   const cancelado = dados?.status === 'cancelado';
   const local = [dados?.ug, dados?.setor_linha, dados?.ponto_ref].filter(Boolean).join(' · ');
-  const tipo = dados?.tipo === 'articulada' ? 'Articulada' : dados?.tipo === 'tesourinha' ? 'Tesourinha' : null;
 
   return (
     <div className="min-h-screen bg-white text-[#1A1A1A] font-sans antialiased">
       <main className="max-w-md mx-auto px-5 py-6">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           {/* A logo é branca; brightness-0 a deixa preta sobre o fundo branco */}
-          <img src="/logo-facilities-crj.png" alt="Facilities CRJ" className="w-12 h-12 brightness-0" />
-          <p className="text-xs text-gray-500">Agendamento de PTA</p>
+          <img src="/logo-facilities-crj.png" alt="Facilities CRJ" className="w-20 h-20 shrink-0 brightness-0" />
+          <div>
+            <p className="text-base font-bold leading-snug text-balance text-[#1B2A4A]">Sistema de Agendamento de PTA</p>
+            <p className="text-xs text-gray-600 mt-0.5">Central de Inteligência Facilities</p>
+          </div>
         </div>
 
         {!dados && !falhou && (
@@ -99,25 +120,22 @@ export const VerAgendamento: React.FC = () => {
 
         {dados?.situacao === 'ok' && status && (
           <>
-            <div className="mt-6 flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h1 className="text-lg font-bold leading-tight text-[#1B2A4A] break-words">{dados.patrimonio || 'PTA'}</h1>
-                <p className="text-xs text-gray-500 mt-0.5">{[tipo, dados.modelo].filter(Boolean).join(' · ')}</p>
-              </div>
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <h1 className="min-w-0 text-lg font-bold leading-tight text-[#1B2A4A] break-words">{nomePta(dados.patrimonio)}</h1>
               <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${status.bg}`}>{status.label}</span>
             </div>
 
-            {cancelado && (
-              <p className="mt-3 text-xs font-medium text-rose-700">Agendamento cancelado. Não retire a PTA sem falar com o Facilities.</p>
-            )}
+            <p className={`mt-3 text-sm font-semibold ${cancelado ? 'text-rose-700' : 'text-emerald-700'}`}>
+              {MENSAGEM_STATUS[dados.status] || MENSAGEM_STATUS.agendado}
+            </p>
 
             <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 text-sm">
               <div>
-                <dt className="text-xs text-gray-500">Retirada</dt>
+                <dt className="text-xs text-gray-500">Data da retirada</dt>
                 <dd className={`font-semibold tabular-nums ${cancelado ? 'line-through text-gray-400' : ''}`}>{formatDateBR(dados.data_inicio)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-gray-500">Devolução</dt>
+                <dt className="text-xs text-gray-500">Data da devolução</dt>
                 <dd className={`font-semibold tabular-nums ${cancelado ? 'line-through text-gray-400' : ''}`}>{formatDateBR(dados.data_fim)}</dd>
               </div>
               {local && (
