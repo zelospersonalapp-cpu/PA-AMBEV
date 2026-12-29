@@ -17,6 +17,8 @@ interface AgendamentoPublico {
   ug: string | null;
   setor_linha: string | null;
   ponto_ref: string | null;
+  solicitante?: string | null;
+  agendado_por?: string | null;
 }
 
 const Aviso: React.FC<{ titulo: string; texto: string; children?: React.ReactNode }> = ({ titulo, texto, children }) => (
@@ -105,7 +107,7 @@ export const VerAgendamento: React.FC = () => {
               <p className="mt-3 text-xs font-medium text-rose-700">Agendamento cancelado. Não retire a PTA sem falar com o Facilities.</p>
             )}
 
-            <dl className="mt-5 grid grid-cols-2 gap-y-4 text-sm">
+            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 text-sm">
               <div>
                 <dt className="text-xs text-gray-500">Retirada</dt>
                 <dd className={`font-semibold tabular-nums ${cancelado ? 'line-through text-gray-400' : ''}`}>{formatDateBR(dados.data_inicio)}</dd>
@@ -118,6 +120,18 @@ export const VerAgendamento: React.FC = () => {
                 <div className="col-span-2">
                   <dt className="text-xs text-gray-500">Local</dt>
                   <dd className="font-medium break-words">{local}</dd>
+                </div>
+              )}
+              {dados.solicitante && (
+                <div>
+                  <dt className="text-xs text-gray-500">Solicitante</dt>
+                  <dd className="font-medium break-words">{dados.solicitante}</dd>
+                </div>
+              )}
+              {dados.agendado_por && (
+                <div>
+                  <dt className="text-xs text-gray-500">Agendado por</dt>
+                  <dd className="font-medium break-words">{dados.agendado_por}</dd>
                 </div>
               )}
             </dl>

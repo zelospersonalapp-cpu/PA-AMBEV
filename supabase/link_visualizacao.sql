@@ -64,12 +64,15 @@ declare
 begin
   select a.data_inicio::date as data_inicio, a.data_fim::date as data_fim, a.status::text as status,
          p.patrimonio, p.modelo, p.tipo::text as tipo,
-         l.ug, l.setor_linha, l.ponto_ref
+         l.ug, l.setor_linha, l.ponto_ref,
+         s.nome as solicitante, g.nome as agendado_por
     into r
     from public.links_visualizacao v
     join public.agendamentos a on a.id = v.agendamento_id
     left join public.ptas p on p.id = a.pta_id
     left join public.locais l on l.id = a.local_id
+    left join public.colaboradores s on s.id::text = a.solicitante_id::text
+    left join public.colaboradores g on g.id::text = a.agendado_por::text
    where v.codigo = p_codigo and v.revogado_em is null;
 
   if not found then
