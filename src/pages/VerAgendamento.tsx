@@ -115,7 +115,7 @@ export const VerAgendamento: React.FC = () => {
         )}
 
         {dados?.situacao === 'expirado' && (
-          <Aviso titulo="Link expirado" texto="A data de devolução deste agendamento já passou." />
+          <Aviso titulo="Este link expirou" texto="A data do seu agendamento já passou. Para um novo agendamento, fale com o Facilities." />
         )}
 
         {dados?.situacao === 'ok' && status && (
