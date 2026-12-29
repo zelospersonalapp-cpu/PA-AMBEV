@@ -69,7 +69,11 @@ export const VerAgendamento: React.FC = () => {
   return (
     <div className="min-h-screen bg-white text-[#1A1A1A] font-sans antialiased">
       <main className="max-w-md mx-auto px-5 py-6">
-        <p className="text-xs text-gray-500">AmBev Facilities · Agendamento de PTA</p>
+        <div className="flex items-center gap-2.5">
+          {/* A logo é branca; brightness-0 a deixa preta sobre o fundo branco */}
+          <img src="/logo-facilities-crj.png" alt="Facilities CRJ" width={44} height={44} className="brightness-0" />
+          <p className="text-xs text-gray-500">Agendamento de PTA</p>
+        </div>
 
         {!dados && !falhou && (
           <div className="py-20 flex justify-center text-gray-400" role="status" aria-label="Carregando">
