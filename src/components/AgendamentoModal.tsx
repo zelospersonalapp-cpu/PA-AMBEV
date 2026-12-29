@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { supabase, checkPtaConflict, formatSupabaseError } from '../lib/supabase';
 import { useToast } from './Toast';
-import { useLinkVisualizacao, PainelLinkVisualizacao, textoLink } from './LinkVisualizacao';
+import { useLinkVisualizacao, PainelLinkVisualizacao, BotoesEnviarLink } from './LinkVisualizacao';
 import type { PTA, AreaEmpresa, Colaborador, Local, Agendamento } from '../types';
 import { formatDateBR } from '../lib/formatters';
 
@@ -856,38 +856,6 @@ export const AgendamentoModal: React.FC<AgendamentoModalProps> = ({
           {notifPopupOpen && notifData && (() => {
             const dtRet = new Date(notifData.dataRetirada + 'T00:00:00').toLocaleDateString('pt-BR');
             const dtEnt = new Date(notifData.dataEntrega + 'T00:00:00').toLocaleDateString('pt-BR');
-            const msgTexto = `Olá, ${notifData.solicitanteNome}! Seu agendamento da PTA ${notifData.ptaPatrimonio} (${notifData.ptaTipo}) foi confirmado pelo Facilities. ✅
-
-📅 Retirada: ${dtRet}
-📅 Devolução: ${dtEnt}
-
-Para que tudo corra bem, siga as instruções abaixo:
-
-1️⃣ ANTES DE RETIRAR: faça o Check da PTA — confira nível de bateria, avarias visíveis e o funcionamento dos controles.
-
-2️⃣ DURANTE O USO: utilize apenas no local combinado. Qualquer avaria ou problema técnico, avise o Facilities IMEDIATAMENTE.
-
-3️⃣ NA DEVOLUÇÃO: faça um novo Check e entregue a PTA limpa e sem danos no local de origem.
-
-4️⃣ CARREGAMENTO: logo após devolver, conecte a PTA no carregador de onde a retirou.
-
-5️⃣ SE FICAR PARA O DIA SEGUINTE: deixe a plataforma carregando no local onde ela ficará, antes de encerrar a atividade.
-
-⚠️ ATENÇÃO: não devolver a PTA no prazo ou deixá-la sem carga após o uso impacta equipes agendadas para o dia seguinte e pode acarretar restrições nos seus futuros agendamentos.
-
-🚫 IMPORTANTE: em hipótese alguma a PTA pode deixar de ser devolvida no mesmo dia, salvo quando previamente alinhado com o Facilities.
-
-Qualquer dúvida, é só chamar o Facilities. Bom trabalho! 👷` + textoLink(linkVisualizacao.url);
-
-            const msgWpp = encodeURIComponent(msgTexto);
-            const telContato = notifData.solicitanteContato.replace(/\D/g, '');
-            const wppUrl = telContato
-              ? `https://wa.me/55${telContato}?text=${msgWpp}`
-              : `https://wa.me/?text=${msgWpp}`;
-            const mailSubject = encodeURIComponent(`Agendamento PTA ${notifData.ptaPatrimonio} confirmado — Retirada em ${dtRet}`);
-            const mailBody = encodeURIComponent(msgTexto);
-            const mailUrl = `mailto:?subject=${mailSubject}&body=${mailBody}`;
-
             return (
               <div className="fixed inset-0 z-[70] bg-black/70 flex items-center justify-center p-4">
                 <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg border border-gray-200 overflow-hidden">
@@ -904,54 +872,24 @@ Qualquer dúvida, é só chamar o Facilities. Bom trabalho! 👷` + textoLink(li
 
                   {/* Body */}
                   <div className="p-5 space-y-4">
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
-                      <p className="font-bold mb-1">📋 Notificação para: {notifData.solicitanteNome}</p>
-                      <p>Retirada: <strong>{dtRet}</strong> | Entrega: <strong>{dtEnt}</strong></p>
-                    </div>
-
-                    <div className="bg-gray-50 rounded-lg border border-gray-200 p-3 text-[11px] text-gray-700 space-y-1.5 max-h-48 overflow-y-auto leading-relaxed">
-                      <p className="font-bold text-gray-900 text-xs">📨 Resumo da mensagem que será enviada:</p>
-                      <p>1️⃣ <strong>Check</strong> antes de retirar (bateria, avarias, controles)</p>
-                      <p>2️⃣ Usar somente no <strong>local combinado</strong></p>
-                      <p>3️⃣ Avisar o Facilities <strong>imediatamente</strong> em caso de avaria ou problema técnico</p>
-                      <p>4️⃣ Novo <strong>Check</strong> na devolução — entregar limpa e sem danos</p>
-                      <p>5️⃣ Conectar no carregador de onde retirou logo após devolver</p>
-                      <p>6️⃣ Se ficar para o dia seguinte, deixar carregando antes de encerrar a atividade</p>
-                      <p>⚠️ Não devolver no prazo ou deixar sem carga impacta outras equipes e pode restringir futuros agendamentos</p>
-                      <p>🚫 Em hipótese alguma deixar de devolver a PTA no <strong>mesmo dia</strong>, salvo alinhamento prévio com o Facilities</p>
-                    </div>
+                    <p className="text-sm text-gray-800">
+                      {notifData.solicitanteNome} · Retirada <strong>{dtRet}</strong> · Devolução <strong>{dtEnt}</strong>
+                    </p>
 
                     <PainelLinkVisualizacao link={linkVisualizacao} />
 
-                    <div className="grid grid-cols-2 gap-3">
-                      <a
-                        href={wppUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 px-4 py-3 bg-green-500 hover:bg-green-600 text-white font-bold text-sm rounded-lg transition-colors"
-                      >
-                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-                          <path d="M12 0C5.374 0 0 5.373 0 12c0 2.112.549 4.094 1.508 5.814L0 24l6.336-1.482A11.945 11.945 0 0012 24c6.626 0 12-5.373 12-12S18.626 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.37l-.36-.214-3.724.977.994-3.63-.235-.374A9.818 9.818 0 1112 21.818z"/>
-                        </svg>
-                        WhatsApp
-                      </a>
-                      <a
-                        href={mailUrl}
-                        className="flex items-center justify-center gap-2 px-4 py-3 bg-[#1B2A4A] hover:bg-[#152238] text-white font-bold text-sm rounded-lg transition-colors"
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                        E-mail
-                      </a>
-                    </div>
+                    <BotoesEnviarLink
+                      url={linkVisualizacao.url}
+                      nome={notifData.solicitanteNome}
+                      contato={notifData.solicitanteContato}
+                      assunto={`Agendamento ${notifData.ptaPatrimonio} — Retirada em ${dtRet}`}
+                    />
 
                     <button
                       onClick={() => { setNotifPopupOpen(false); onSuccess(); onClose(); }}
                       className="w-full py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                      Fechar sem enviar
+                      Fechar
                     </button>
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Copy, ExternalLink, Loader2 } from 'lucide-react';
+import { Copy, ExternalLink, Loader2, Mail, MessageCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useToast } from './Toast';
 
@@ -58,10 +58,40 @@ export function useLinkVisualizacao(agendamentoId: string | null, dataFim: strin
   return { url, situacao, revogar, gerarNovo: () => buscar(true), tentarDeNovo: () => buscar(false) };
 }
 
-/** Trecho acrescentado às mensagens de WhatsApp/e-mail. */
-export function textoLink(url: string | null): string {
-  return url ? `\n\n🔗 Acompanhe seu agendamento e as instruções aqui:\n${url}` : '';
+/** Mensagem curta: os detalhes e deveres ficam na página do link. */
+export function mensagemComLink(nome: string, url: string): string {
+  return `Olá, ${nome}! Seu agendamento de PTA foi efetuado com sucesso. ✅\n\nVeja a data, o local e as orientações de uso:\n${url}`;
 }
+
+/** Botões de envio do link. Ficam desativados enquanto não há link ativo. */
+export const BotoesEnviarLink: React.FC<{ url: string | null; nome: string; contato: string; assunto: string }> = ({
+  url, nome, contato, assunto,
+}) => {
+  const texto = url ? encodeURIComponent(mensagemComLink(nome, url)) : '';
+  const tel = contato.replace(/\D/g, '');
+  const base = 'flex items-center justify-center gap-2 px-4 py-3 text-white font-bold text-sm rounded-lg transition-colors';
+  const inativo = 'opacity-40 pointer-events-none';
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <a
+        href={url ? `https://wa.me/${tel ? `55${tel}` : ''}?text=${texto}` : undefined}
+        aria-disabled={!url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${base} bg-green-600 hover:bg-green-700 ${url ? '' : inativo}`}
+      >
+        <MessageCircle className="w-5 h-5" /> WhatsApp
+      </a>
+      <a
+        href={url ? `mailto:?subject=${encodeURIComponent(assunto)}&body=${texto}` : undefined}
+        aria-disabled={!url}
+        className={`${base} bg-[#1B2A4A] hover:bg-[#152238] ${url ? '' : inativo}`}
+      >
+        <Mail className="w-5 h-5" /> E-mail
+      </a>
+    </div>
+  );
+};
 
 export const PainelLinkVisualizacao: React.FC<{ link: ReturnType<typeof useLinkVisualizacao> }> = ({ link }) => {
   const toast = useToast();
@@ -96,7 +126,7 @@ export const PainelLinkVisualizacao: React.FC<{ link: ReturnType<typeof useLinkV
 
       {situacao === 'ativo' && url && (
         <>
-          <p>O link de visualização vai junto na mensagem e expira após a devolução.</p>
+          <p>Envie o link do agendamento. Ele expira após a data de devolução.</p>
           {confirmando ? (
             <div className="flex items-center gap-4 mt-1 flex-wrap">
               <span>Quem já recebeu perde o acesso.</span>
@@ -115,7 +145,7 @@ export const PainelLinkVisualizacao: React.FC<{ link: ReturnType<typeof useLinkV
 
       {situacao === 'revogado' && (
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span>Link revogado. A mensagem vai sem ele.</span>
+          <span>O link deste agendamento foi revogado.</span>
           <button type="button" onClick={link.gerarNovo} className={acao}>Gerar novo link</button>
         </div>
       )}
@@ -124,7 +154,7 @@ export const PainelLinkVisualizacao: React.FC<{ link: ReturnType<typeof useLinkV
 
       {situacao === 'erro' && (
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-rose-700">Não foi possível gerar o link. A mensagem vai sem ele.</span>
+          <span className="text-rose-700">Não foi possível gerar o link.</span>
           <button type="button" onClick={link.tentarDeNovo} className={acao}>Tentar de novo</button>
         </div>
       )}
